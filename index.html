@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Inglés Abre Puertas - El Juego Web</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            font-family: 'Arial', sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #game-container {
+            width: 800px;
+            height: 600px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+            color: #000;
+        }
+        #visual-area {
+            width: 100%;
+            height: 420px;
+            position: relative;
+            background-color: #fafafa;
+            border-bottom: 3px solid #ddd;
+        }
+        .sprite-box {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        #puerta-box {
+            width: 250px;
+            height: 380px;
+            right: 30px;
+            top: 20px;
+        }
+        #gatos-inferiores {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            display: flex;
+            gap: 40px;
+        }
+        #gato1-box {
+            width: 150px;
+            height: 150px;
+            position: relative;
+        }
+        #gato2-box {
+            width: 150px;
+            height: 150px;
+            position: relative;
+        }
+        #gato-ingles-box {
+            width: 200px;
+            height: 200px;
+            left: 140px;
+            top: 30px;
+        }
+        #full-screen-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            display: none;
+            z-index: 10;
+        }
+        #text-area {
+            width: 100%;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+        #subtitulo {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin: 0;
+        }
+        #button-area {
+            width: 100%;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            background-color: #f0f0f0;
+        }
+        .game-btn {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            transition: background 0.2s, transform 0.1s;
+            min-width: 280px;
+        }
+        .game-btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 2px solid #badbcc;
+        }
+        .btn-primary:hover { background-color: #c1d7cd; }
+        .btn-danger {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 2px solid #f5c2c7;
+        }
+        .btn-danger:hover { background-color: #e8c7ca; }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="visual-area">
+            <div id="gato-ingles-box" class="sprite-box"></div>
+            <div id="puerta-box" class="sprite-box"></div>
+            <div id="gatos-inferiores">
+                <div id="gato1-box" class="sprite-box"></div>
+                <div id="gato2-box" class="sprite-box"></div>
+            </div>
+            <div id="full-screen-image"></div>
+        </div>
+
+        <div id="text-area">
+            <p id="subtitulo">Estás frente a la puerta. ¿Qué decides hacer?</p>
+        </div>
+
+        <div id="button-area">
+            <button id="btn-a" class="game-btn btn-primary" onclick="clickOpcion('A')"></button>
+            <button id="btn-b" class="game-btn btn-danger" onclick="clickOpcion('B')"></button>
+        </div>
+    </div>
+
+    <script>
+        const ESTADO_INICIO = 0;
+        const ESTADO_TA_CERRA = 1;
+        const ESTADO_Y_AHORA = 2;
+        const ESTADO_YO_SE_INGLE = 3;
+        const ESTADO_PLI_OPEN = 4;
+        const ESTADO_OSCAR = 5;
+        const ESTADO_FINAL_XD = 6;
+        const ESTADO_GAMEOVER = 99;
+
+        let estadoActual = ESTADO_INICIO;
+        let audioActual = null;
+
+        function reproducirAudio(archivoMp3) {
+            if (audioActual) {
+                audioActual.pause();
+                audioActual.currentTime = 0;
+            }
+            audioActual = new Audio(archivoMp3);
+            audioActual.play().catch(e => console.log("Se requiere interacción del usuario:", e));
+        }
+
+        function clickOpcion(opcion) {
+            if (estadoActual === ESTADO_INICIO) {
+                if (opcion === 'B') {
+                    estadoActual = ESTADO_TA_CERRA;
+                    reproducirAudio("ta_cerra.MP3");
+                } else {
+                    estadoActual = ESTADO_GAMEOVER;
+                }
+            } else if (estadoActual === ESTADO_TA_CERRA) {
+                if (opcion === 'A') {
+                    estadoActual = ESTADO_Y_AHORA;
+                    reproducirAudio("y_now.MP3");
+                }
+            } else if (estadoActual === ESTADO_Y_AHORA) {
+                if (opcion === 'B') {
+                    estadoActual = ESTADO_YO_SE_INGLE;
+                    reproducirAudio("respiracion_yo_se_ingle.MP3");
+                } else {
+                    estadoActual = ESTADO_GAMEOVER;
+                }
+            } else if (estadoActual === ESTADO_YO_SE_INGLE) {
+                if (opcion === 'A') {
+                    estadoActual = ESTADO_PLI_OPEN;
+                    reproducirAudio("pli_open.MP3");
+                } else {
+                    estadoActual = ESTADO_GAMEOVER;
+                }
+            } else if (estadoActual === ESTADO_PLI_OPEN) {
+                if (opcion === 'A') {
+                    estadoActual = ESTADO_OSCAR;
+                    reproducirAudio("oscar.MP3");
+                }
+            } else if (estadoActual === ESTADO_OSCAR) {
+                if (opcion === 'B') {
+                    estadoActual = ESTADO_FINAL_XD;
+                    reproducirAudio("es_verda_abre_puertas.MP3");
+                } else {
+                    estadoActual = ESTADO_GAMEOVER;
+                }
+            } else if (estadoActual === ESTADO_FINAL_XD || estadoActual === ESTADO_GAMEOVER) {
+                estadoActual = ESTADO_INICIO;
+            }
+            actualizarEscena();
+        }
+
+        function actualizarEscena() {
+            document.getElementById("puerta-box").style.backgroundImage = "";
+            document.getElementById("gato1-box").style.backgroundImage = "";
+            document.getElementById("gato2-box").style.backgroundImage = "";
+            document.getElementById("gato-ingles-box").style.backgroundImage = "";
+            document.getElementById("full-screen-image").style.display = "none";
+            
+            document.getElementById("btn-a").style.display = "inline-block";
+            document.getElementById("btn-b").style.display = "inline-block";
+
+            const sub = document.getElementById("subtitulo");
+            const btnA = document.getElementById("btn-a");
+            const btnB = document.getElementById("btn-b");
+
+            if (estadoActual === ESTADO_INICIO) {
+                sub.innerText = "Estás frente a la puerta. ¿Qué decides hacer?";
+                btnA.innerText = "A) Intentar abrirla normalmente (Patearla)";
+                btnB.innerText = "B) Tratar de jalar la manija";
+                document.getElementById("puerta-box").style.backgroundImage = "url('puerta_cerrada.jpg')";
+            } else if (estadoActual === ESTADO_TA_CERRA) {
+                sub.innerText = "Gato: '¡Ta cerra la puerta!'";
+                btnA.innerText = "A) Preguntarle a tu pana: '¿Y ahora?'";
+                btnB.style.display = "none";
+                document.getElementById("puerta-box").style.backgroundImage = "url('puerta_cerrada.jpg')";
+                document.getElementById("gato1-box").style.backgroundImage = "url('gato_principal.jpg')";
+            } else if (estadoActual === ESTADO_Y_AHORA) {
+                sub.innerText = "Compañero: '¿Y ahora?'";
+                btnA.innerText = "A) Rendirse y romper la puerta a golpes";
+                btnB.innerText = "B) Esperar";
+                document.getElementById("puerta-box").style.backgroundImage = "url('puerta_cerrada.jpg')";
+                document.getElementById("gato1-box").style.backgroundImage = "url('gato_principal.jpg')";
+                document.getElementById("gato2-box").style.backgroundImage = "url('gato_companero.png')";
+            } else if (estadoActual === ESTADO_YO_SE_INGLE) {
+                sub.innerText = "Gato con Moño: '*Respiración fuerte* No se preocupen yo se ingle'";
+                btnA.innerText = "A) Dejar que demuestre su ingle";
+                btnB.innerText = "B) Decirle que mejor se calle";
+                document.getElementById("puerta-box").style.backgroundImage = "url('puerta_cerrada.jpg')";
+                document.getElementById("gato1-box").style.backgroundImage = "url('gato_principal.jpg')";
+                document.getElementById("gato2-box").style.backgroundImage = "url('gato_companero.png')";
+                document.getElementById("gato-ingles-box").style.backgroundImage = "url('gato_ingles.jpg')";
+            } else if (estadoActual === ESTADO_PLI_OPEN) {
+                sub.innerText = "Gato con Moño: 'Pli open...'";
+                btnA.innerText = "A) Esperar a que se abra la puerta";
+                btnB.style.display = "none";
+                document.getElementById("puerta-box").style.backgroundImage = "url('puerta_cerrada.jpg')";
+                document.getElementById("gato1-box").style.backgroundImage = "url('gato_principal.jpg')";
+                document.getElementById("gato2-box").style.backgroundImage = "url('gato_companero.png')";
+                document.getElementById("gato-ingles-box").style.backgroundImage = "url('gato_ingles.jpg')";
+            } else if (estadoActual === ESTADO_OSCAR) {
+                sub.innerText = "Puerta: '¡ÓSCAR!'";
+                btnA.innerText = "A) Salir corriendo del susto";
+                btnB.innerText = "B) XDXDXDXDXDXDXD";
+                document.getElementById("puerta-box").style.backgroundImage = "url('puerta_abierta.png')";
+                document.getElementById("gato1-box").style.backgroundImage = "url('gato_principal.jpg')";
+                document.getElementById("gato2-box").style.backgroundImage = "url('gato_companero.png')";
+                document.getElementById("gato-ingles-box").style.backgroundImage = "url('gato_dedo.jpg')";
+            } else if (estadoActual === ESTADO_FINAL_XD) {
+                sub.innerText = "Todos: '¡Es verda el ingle abre puertas XDXDXDXDXDXD!'";
+                btnA.innerText = "¡Volver a jugar!";
+                btnB.style.display = "none";
+                const fullImg = document.getElementById("full-screen-image");
+                fullImg.style.backgroundImage = "url('final_xd.jpg')";
+                fullImg.style.display = "block";
+            } else if (estadoActual === ESTADO_GAMEOVER) {
+                sub.innerText = "💥 ¡GAME OVER! Te equivocaste de opción y fuiste eliminado. El inglés era la única salida. 💥";
+                btnA.innerText = "Reintentar";
+                btnB.style.display = "none";
+            }
+        }
+
+        window.onload = actualizarEscena;
+    </script>
+</body>
+</html>
